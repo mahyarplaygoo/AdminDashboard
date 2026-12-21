@@ -15,7 +15,7 @@ import {
 import SettingsSection from "@/components/admin/settings/SettingsSection";
 import SessionCard from "@/components/admin/settings/SessionCard";
 
-import type { SettingsText } from "../types/settings";
+import type { SettingsText } from "@/types/settings";
 
 interface Props {
     isPersian: boolean;
