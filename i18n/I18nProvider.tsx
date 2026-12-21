@@ -60,9 +60,12 @@ export function I18nProvider({
         setLanguageState(newLanguage);
     };
 
-    const t = (key: keyof typeof translations.fa) => {
-        return translations[language][key];
-    };
+const t = (key: keyof typeof translations.fa) => {
+    const currentTranslations =
+        translations[language] as typeof translations.fa;
+
+    return currentTranslations[key];
+};
 
     return (
         <I18nContext.Provider

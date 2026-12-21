@@ -35,6 +35,8 @@ export interface SettingsData {
     profileBio: string;
 }
 
+export type SettingsText = Record<string, string>;
+
 export const defaultSettings: SettingsData = {
     language: "en",
 

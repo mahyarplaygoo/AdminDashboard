@@ -19,6 +19,7 @@ import AppearanceSettings from "@/sections/settings/AppearanceSettings";
 import {
     defaultSettings,
     type SettingsData,
+    type ThemeMode,
     type Tab,
     type UpdateSetting,
 } from "@/types/settings";
@@ -42,14 +43,12 @@ export default function SettingsPage() {
     const isPersian = language === "fa";
     const text = translations[language];
 
-    // Apply theme
-    const applyTheme = (isDark: boolean) => {
+    const applyTheme = (themeMode: ThemeMode) => {
+        const isDark = themeMode === "dark";
+
         document.documentElement.classList.toggle("light", !isDark);
 
-        localStorage.setItem(
-            THEME_KEY,
-            isDark ? "dark" : "light"
-        );
+        localStorage.setItem(THEME_KEY, themeMode);
     };
 
     // Load settings
@@ -64,9 +63,19 @@ export default function SettingsPage() {
             };
 
             if (savedSettings) {
+                const parsed = JSON.parse(savedSettings);
+
+                const legacyTheme: ThemeMode =
+                    typeof parsed.darkMode === "boolean"
+                        ? parsed.darkMode
+                            ? "dark"
+                            : "light"
+                        : defaultSettings.themeMode;
+
                 parsedSettings = {
                     ...defaultSettings,
-                    ...JSON.parse(savedSettings),
+                    ...parsed,
+                    themeMode: parsed.themeMode ?? legacyTheme,
                 };
             }
 
@@ -75,27 +84,28 @@ export default function SettingsPage() {
                     ? savedLanguage
                     : parsedSettings.language;
 
-            const isDark =
-                savedTheme === "dark" ||
-                (savedTheme === null && parsedSettings.darkMode);
+            const themeMode: ThemeMode =
+                savedTheme === "dark" || savedTheme === "light"
+                    ? savedTheme
+                    : parsedSettings.themeMode;
 
             parsedSettings = {
                 ...parsedSettings,
                 language: currentLanguage,
-                darkMode: isDark,
+                themeMode,
             };
 
             setSettings(parsedSettings);
             setLanguage(currentLanguage);
 
-            applyTheme(isDark);
+            applyTheme(themeMode);
 
             localStorage.setItem(LANGUAGE_KEY, currentLanguage);
         } catch (error) {
             console.error("Settings loading error:", error);
 
             setSettings(defaultSettings);
-            applyTheme(defaultSettings.darkMode);
+            applyTheme(defaultSettings.themeMode);
         } finally {
             setMounted(true);
         }
@@ -139,8 +149,8 @@ export default function SettingsPage() {
             localStorage.setItem(LANGUAGE_KEY, newLanguage);
         }
 
-        if (key === "darkMode") {
-            applyTheme(value as boolean);
+        if (key === "themeMode") {
+            applyTheme(value as ThemeMode);
         }
     };
 
@@ -159,8 +169,7 @@ export default function SettingsPage() {
                 settings.language
             );
 
-            applyTheme(settings.darkMode);
-
+            applyTheme(settings.themeMode);
             setLanguage(settings.language);
 
             showMessage(
@@ -200,7 +209,7 @@ export default function SettingsPage() {
 
             localStorage.setItem(LANGUAGE_KEY, language);
 
-            applyTheme(resetSettings.darkMode);
+            applyTheme(resetSettings.themeMode);
 
             showMessage(
                 translations[language].settingsReset
@@ -303,7 +312,6 @@ export default function SettingsPage() {
         }
     };
 
-    // Loading
     if (!mounted) {
         return (
             <div className="theme-bg flex min-h-[60vh] items-center justify-center">
@@ -317,7 +325,6 @@ export default function SettingsPage() {
             dir={direction}
             className="theme-bg theme-text min-h-screen space-y-8 pb-10 transition-colors duration-300"
         >
-            {/* Header */}
             <SettingsHeader
                 title={text.settingsTitle}
                 description={text.settingsDescription}
@@ -330,10 +337,7 @@ export default function SettingsPage() {
                 onSave={handleSave}
             />
 
-            {/* Content */}
             <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
-
-                {/* Sidebar */}
                 <SettingsSidebar
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
@@ -352,26 +356,14 @@ export default function SettingsPage() {
                     onReset={handleReset}
                 />
 
-                {/* Settings Sections */}
                 <div className="min-w-0">
                     <AnimatePresence mode="wait">
                         <motion.div
                             key={activeTab}
-                            initial={{
-                                opacity: 0,
-                                y: 12,
-                            }}
-                            animate={{
-                                opacity: 1,
-                                y: 0,
-                            }}
-                            exit={{
-                                opacity: 0,
-                                y: -8,
-                            }}
-                            transition={{
-                                duration: 0.2,
-                            }}
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -8 }}
+                            transition={{ duration: 0.2 }}
                         >
                             {renderActiveSection()}
                         </motion.div>
@@ -379,7 +371,6 @@ export default function SettingsPage() {
                 </div>
             </div>
 
-            {/* Toast */}
             <SettingsToast
                 message={toast}
                 direction={direction}

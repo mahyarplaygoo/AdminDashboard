@@ -319,12 +319,20 @@ export default function UsersPage() {
                 onFiltersChange={handleFiltersChange}
             />
 
-            <UsersTable
-                users={paginatedUsers}
-                onView={setSelectedUser}
-                onToggleStatus={handleToggleStatus}
-                onDelete={handleDeleteUser}
-            />
+<UsersTable
+    users={paginatedUsers}
+    onView={(user) => {
+        const originalUser = users.find(
+            (item) => item.id === user.id
+        );
+
+        if (originalUser) {
+            setSelectedUser(originalUser);
+        }
+    }}
+    onToggleStatus={handleToggleStatus}
+    onDelete={handleDeleteUser}
+/>
 
             <Pagination
                 currentPage={currentPage}

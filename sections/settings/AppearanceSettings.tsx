@@ -16,7 +16,7 @@ import type {
     SettingsData,
     UpdateSetting,
     SettingsText,
-} from "../types/settings";
+} from "@/types/settings";
 
 interface Props {
     settings: SettingsData;
@@ -29,8 +29,6 @@ export default function AppearanceSettings({
     updateSetting,
     text,
 }: Props) {
-    const isDark = settings.darkMode;
-
     return (
         <SettingsSection
             title={text.appearanceTitle}
@@ -47,18 +45,18 @@ export default function AppearanceSettings({
                     <ThemeCard
                         title={text.darkMode}
                         icon={Moon}
-                        active={isDark}
+                        active={settings.themeMode === "dark"}
                         onClick={() =>
-                            updateSetting("darkMode", true)
+                            updateSetting("themeMode", "dark")
                         }
                     />
 
                     <ThemeCard
                         title={text.lightMode}
                         icon={Sun}
-                        active={!isDark}
+                        active={settings.themeMode === "light"}
                         onClick={() =>
-                            updateSetting("darkMode", false)
+                            updateSetting("themeMode", "light")
                         }
                     />
                 </div>
