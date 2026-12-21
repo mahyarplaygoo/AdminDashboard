@@ -9,7 +9,7 @@ import type {
   SettingsData,
   UpdateSetting,
   SettingsText,
-} from "../types/settings";
+} from "@/types/settings";
 
 interface Props {
   settings: SettingsData;
