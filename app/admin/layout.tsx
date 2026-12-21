@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState } from "react";
+import { Suspense, useLayoutEffect, useState } from "react";
 
 import Sidebar from "@/components/admin/Sidebar";
 import Header from "@/components/admin/Header";
@@ -38,12 +38,14 @@ export default function AdminLayout({
             } as React.CSSProperties}
             className="theme-bg theme-text min-h-screen overflow-x-clip transition-colors duration-300"
         >
-            <Sidebar
-                collapsed={collapsed}
-                setCollapsed={setCollapsed}
-                mobileOpen={mobileOpen}
-                setMobileOpen={setMobileOpen}
-            />
+            <Suspense fallback={<div className="fixed inset-y-0 right-0 w-72 theme-bg" />}>
+                <Sidebar
+                    collapsed={collapsed}
+                    setCollapsed={setCollapsed}
+                    mobileOpen={mobileOpen}
+                    setMobileOpen={setMobileOpen}
+                />
+            </Suspense>
 
             <main
                 className={`

@@ -1,10 +1,9 @@
-
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useParams } from "next/navigation";
 
-import { AlertCircle, ArrowRight, ArrowLeft } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import Link from "next/link";
 
 import { useI18n } from "@/i18n/I18nProvider";
@@ -24,12 +23,12 @@ import TicketCustomerInfo from "@/components/admin/support/details/TicketCustome
 import TicketInformation from "@/components/admin/support/details/TicketInformation";
 import TicketDescription from "@/components/admin/support/details/TicketDescription";
 
-export default function TicketDetailsPage() {
-    const params = useParams();
+function TicketDetailsContent() {
+    const params = useParams<{ id: string }>();
     const { language, direction } = useI18n();
 
     const isPersian = language === "fa";
-    const ticketId = params.id as string;
+    const ticketId = params.id;
 
     const originalTicket = tickets.find(
         (item) => item.id === ticketId
@@ -148,8 +147,6 @@ export default function TicketDetailsPage() {
             dir={direction}
             className="space-y-6 pb-10"
         >
-            {/* Header */}
-
             <TicketDetailsHeader
                 ticketId={ticket.id}
                 subject={ticket.subject}
@@ -158,19 +155,13 @@ export default function TicketDetailsPage() {
                 onToggleStatus={toggleTicketStatus}
             />
 
-            {/* Content */}
-
             <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-                {/* Conversation */}
-
                 <TicketConversation
                     messages={messages}
                     isPersian={isPersian}
                     isClosed={ticket.status === "closed"}
                     onSendReply={sendReply}
                 />
-
-                {/* Sidebar */}
 
                 <div className="space-y-5">
                     <TicketCustomerInfo
@@ -192,5 +183,19 @@ export default function TicketDetailsPage() {
                 </div>
             </div>
         </div>
+    );
+}
+
+export default function TicketDetailsPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex min-h-[60vh] items-center justify-center">
+                    <div className="h-8 w-8 animate-spin rounded-full border-4 border-indigo-500/20 border-t-indigo-500" />
+                </div>
+            }
+        >
+            <TicketDetailsContent />
+        </Suspense>
     );
 }
