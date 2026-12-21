@@ -123,8 +123,8 @@ export default function WelcomeSection() {
                     {/* Title */}
                     <h1 className="text-2xl font-black leading-relaxed theme-text md:text-3xl">
                         {language === "fa"
-                            ? "سلام، مدیر عزیز! 👋"
-                            : "Hello, Admin! 👋"}
+                            ? "سلام، مدیر عزیز! "
+                            : "Hello, Admin! "}
                     </h1>
 
                     {/* Description */}

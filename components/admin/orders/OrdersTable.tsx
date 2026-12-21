@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import type { Order } from "@/types/order";
+import { initialOrders, initialOrdersEn } from "@/data/order";
 import OrderActions from "./OrderActions";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -31,6 +32,26 @@ export default function OrdersTable({
 
     const formatNumber = (value: number) =>
         new Intl.NumberFormat(isPersian ? "fa-IR" : "en-US").format(value);
+
+    // Localize order information
+    const sourceOrders = isPersian ? initialOrders : initialOrdersEn;
+
+    const localizedOrders = orders.map((order) => {
+        const translatedOrder = sourceOrders.find(
+            (item) => item.id === order.id
+        );
+
+        if (!translatedOrder) return order;
+
+        return {
+            ...order,
+            customer: translatedOrder.customer,
+            items: translatedOrder.items,
+            address: translatedOrder.address,
+            createdAt: translatedOrder.createdAt,
+            updatedAt: translatedOrder.updatedAt,
+        };
+    });
 
     const statusLabels: Record<Order["status"], string> = {
         pending: isPersian ? "در انتظار" : "Pending",
@@ -64,7 +85,7 @@ export default function OrdersTable({
                     </p>
                 </div>
 
-                <span className="rounded-lg bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-500">
+                <span className="rounded-lg px-3 py-2 text-xs font-semibold theme-primary-soft theme-text">
                     {formatNumber(orders.length)}{" "}
                     {isPersian ? "سفارش" : "Orders"}
                 </span>
@@ -110,7 +131,7 @@ export default function OrdersTable({
                     </thead>
 
                     <tbody className="divide-y divide-[var(--border)]">
-                        {orders.map((order, index) => (
+                        {localizedOrders.map((order, index) => (
                             <motion.tr
                                 key={order.id}
                                 initial={{ opacity: 0, y: 10 }}
@@ -121,7 +142,7 @@ export default function OrdersTable({
                                 {/* Order */}
                                 <td className="px-5 py-4">
                                     <div className="flex items-center gap-2">
-                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/10 text-cyan-500">
+                                        <div className="flex h-9 w-9 items-center justify-center rounded-xl theme-primary-soft theme-text">
                                             <ShoppingBag size={17} />
                                         </div>
 
@@ -241,7 +262,9 @@ export default function OrdersTable({
 
                                 {/* Date */}
                                 <td className="px-5 py-4 text-xs theme-text-secondary">
-                                    <span dir="auto">{order.createdAt}</span>
+                                    <span dir="auto">
+                                        {order.createdAt}
+                                    </span>
                                 </td>
 
                                 {/* Actions */}
